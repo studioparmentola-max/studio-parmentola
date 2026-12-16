@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#466b53">
+  <title>Studio Parmentola · Area professionisti</title>
+  <style>
+    :root{--green:#466b53;--green2:#355641;--sage:#edf2ed;--ink:#243128;--muted:#6d786f;--line:#dfe6df;--white:#fff;--red:#a33d3d}
+    *{box-sizing:border-box}body{margin:0;background:#f5f7f4;color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    .wrap{max-width:760px;margin:48px auto;padding:0 18px}.brand{display:flex;align-items:center;gap:13px;margin-bottom:24px}
+    .logo{width:46px;height:46px;border-radius:14px;background:var(--green);color:white;display:grid;place-items:center;font-weight:700;font-size:17px}
+    h1{font-size:21px;margin:0}.subtitle{margin:2px 0 0;color:var(--muted);font-size:13px}
+    .card{background:white;border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:0 8px 30px #2431280b}
+    h2{font-size:22px;margin:0 0 6px}.intro{color:var(--muted);margin:0 0 22px}
+    .tabs{display:flex;gap:8px;margin-bottom:20px}.tabs button{flex:1}
+    button{border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:650;cursor:pointer;background:var(--green);color:white}
+    button:hover{background:var(--green2)}button.secondary{background:var(--sage);color:var(--green2)}button.secondary:hover{background:#e2ebe2}
+    button:disabled{opacity:.55;cursor:not-allowed}
+    label{display:block;font-size:13px;font-weight:650;margin:13px 0 6px}
+    input{width:100%;padding:12px 13px;border:1px solid #ccd6cc;border-radius:10px;font:inherit;background:white}
+    input:focus{outline:2px solid #b7cbb9;border-color:var(--green)}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions{display:grid;gap:10px;margin-top:18px}
+    .msg{padding:13px 15px;border-radius:11px;margin:14px 0;background:var(--sage);color:var(--green2)}
+    .msg.error{background:#faeeee;color:var(--red)}.hidden{display:none!important}
+    .small{font-size:12px;color:var(--muted);margin-top:16px}.pill{display:inline-block;padding:4px 10px;border-radius:99px;background:#fff2d8;color:#805b16;font-size:12px;font-weight:700}
+    .person{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+    .person:last-child{border-bottom:0}.person strong{display:block}.person small{color:var(--muted)}
+    .person-actions{display:flex;gap:7px;flex-wrap:wrap}.person-actions button{padding:8px 11px;font-size:12px}
+    .topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+    @media(max-width:560px){.wrap{margin:24px auto}.card{padding:20px}.row{grid-template-columns:1fr}.person{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><div class="logo">SP</div><div><h1>Studio Parmentola</h1><p class="subtitle">Area riservata ai professionisti</p></div></div>
+  <main class="card">
+    <section id="authView">
+      <h2>Benvenuto</h2>
+      <p class="intro">Accedi o crea il tuo account per richiedere l'accesso al portale prenotazioni.</p>
+      <div class="tabs">
+        <button id="showLogin" class="secondary" type="button">Accedi</button>
+        <button id="showRegister" class="secondary" type="button">Registrati</button>
+      </div>
+      <div id="registerFields" class="hidden">
+        <div class="row">
+          <div><label for="firstName">Nome</label><input id="firstName" autocomplete="given-name" maxlength="60"></div>
+          <div><label for="lastName">Cognome</label><input id="lastName" autocomplete="family-name" maxlength="60"></div>
+        </div>
+      </div>
+      <label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="nome@esempio.it">
+      <div id="passwordWrap"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="6"></div>
+      <div id="authMessage" class="msg hidden" role="status"></div>
+      <div class="actions">
+        <button id="submitEmail" type="button">Accedi</button>
+        <button id="googleBtn" type="button" class="secondary">Continua con Google</button>
+      </div>
+      <p class="small">La registrazione non abilita immediatamente le prenotazioni: l'accesso viene attivato dopo l'approvazione dello Studio.</p>
+    </section>
+
+    <section id="pendingView" class="hidden">
+      <h2>Richiesta ricevuta</h2>
+      <p class="intro">Il tuo account è stato creato. Al momento l'accesso è in attesa di approvazione da parte dello Studio Parmentola.</p>
+      <div class="msg"><span class="pill">In attesa di approvazione</span><p id="pendingEmail" style="margin:10px 0 0"></p></div>
+      <button id="pendingSignOut" class="secondary" type="button">Esci</button>
+    </section>
+
+    <section id="rejectedView" class="hidden">
+      <h2>Accesso non abilitato</h2><p class="intro">La richiesta di accesso non è stata approvata. Contatta direttamente lo Studio Parmentola per informazioni.</p>
+      <button id="rejectedSignOut" class="secondary" type="button">Esci</button>
+    </section>
+
+    <section id="adminView" class="hidden">
+      <div class="topline"><div><h2>Richieste professionisti</h2><p class="intro" style="margin:4px 0 0">Gestione degli account in attesa di approvazione.</p></div><button id="adminSignOut" class="secondary" type="button">Esci</button></div>
+      <div id="adminMessage" class="msg hidden"></div>
+      <div id="professionalList">Caricamento richieste…</div>
+    </section>
+
+    <section id="approvedView" class="hidden">
+      <div class="topline"><div><h2>Area professionista</h2><p class="intro" style="margin:4px 0 0">Account abilitato.</p></div><button id="approvedSignOut" class="secondary" type="button">Esci</button></div>
+      <div class="msg">Il tuo account è attivo. La sezione prenotazioni sarà disponibile nella prossima fase di sviluppo.</div>
+    </section>
+  </main>
+  <p class="small" style="text-align:center">Studio Parmentola · Portale indipendente dal gestionale amministrativo</p>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+import {
+  getAuth, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword,
+  signInWithEmailAndPassword, onAuthStateChanged, signOut, sendEmailVerification
+} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, setDoc, collection, getDocs, query, where,
+  updateDoc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD4JkkjRQ6mWMuFqTIIk4DJoZtxqj51OME",
+  authDomain: "studio-parmentola-ce90f.firebaseapp.com",
+  projectId: "studio-parmentola-ce90f",
+  storageBucket: "studio-parmentola-ce90f.firebasestorage.app",
+  messagingSenderId: "796376677839",
+  appId: "1:796376677839:web:e36679bacc559ab39266ba",
+  measurementId: "G-49R7ZDNWCD"
+};
+const ADMIN_EMAIL = "studioparmentola@gmail.com";
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const google = new GoogleAuthProvider();
+google.setCustomParameters({prompt:"select_account"});
+
+const $ = id => document.getElementById(id);
+let mode = "login";
+let busy = false;
+
+function show(view){
+  ["authView","pendingView","rejectedView","adminView","approvedView"].forEach(id => $(id).classList.toggle("hidden",id!==view));
+}
+function message(id,text,error=false){
+  const el=$(id);el.textContent=text;el.classList.remove("hidden","error");if(error)el.classList.add("error");
+}
+function authMessage(text,error=false){message("authMessage",text,error)}
+function setMode(next){
+  mode=next;
+  $("registerFields").classList.toggle("hidden",mode!=="register");
+  $("submitEmail").textContent=mode==="register"?"Crea account":"Accedi";
+  $("showLogin").style.opacity=mode==="login"?"1":".65";
+  $("showRegister").style.opacity=mode==="register"?"1":".65";
+  $("password").autocomplete=mode==="register"?"new-password":"current-password";
+  $("authMessage").classList.add("hidden");
+}
+$("showLogin").onclick=()=>setMode("login");
+$("showRegister").onclick=()=>setMode("register");
+
+async function createPendingProfile(user, firstName="", lastName=""){
+  const ref=doc(db,"professionals",user.uid);
+  const snap=await getDoc(ref);
+  if(!snap.exists()){
+    await setDoc(ref,{
+      uid:user.uid,email:user.email||"",firstName:firstName.trim(),lastName:lastName.trim(),
+      displayName:user.displayName||`${firstName} ${lastName}`.trim(),
+      status:"pending",createdAt:serverTimestamp(),provider:user.providerData?.[0]?.providerId||"unknown"
+    });
+  }
+}
+async function routeUser(user){
+  if(!user){show("authView");setMode("login");return;}
+  if((user.email||"").toLowerCase()===ADMIN_EMAIL.toLowerCase()){
+    show("adminView");await loadAdmin();return;
+  }
+  const ref=doc(db,"professionals",user.uid);
+  const snap=await getDoc(ref);
+  if(!snap.exists()){
+    await createPendingProfile(user);
+    show("pendingView");$("pendingEmail").textContent=user.email||"";return;
+  }
+  const status=snap.data().status;
+  if(status==="approved"){show("approvedView");return;}
+  if(status==="rejected"||status==="suspended"){show("rejectedView");return;}
+  show("pendingView");$("pendingEmail").textContent=user.email||"";
+}
+async function loadAdmin(){
+  const list=$("professionalList");list.textContent="Caricamento richieste…";
+  try{
+    const snap=await getDocs(query(collection(db,"professionals"),where("status","==","pending")));
+    if(snap.empty){list.innerHTML='<p class="intro">Non ci sono richieste in attesa.</p>';return;}
+    list.innerHTML="";
+    snap.forEach(d=>{
+      const p=d.data(), row=document.createElement("div");row.className="person";
+      const info=document.createElement("div");
+      const name=[p.firstName,p.lastName].filter(Boolean).join(" ")||p.displayName||"Professionista";
+      const strong=document.createElement("strong");strong.textContent=name;
+      const small=document.createElement("small");small.textContent=p.email||"Email non disponibile";
+      info.append(strong,small);
+      const actions=document.createElement("div");actions.className="person-actions";
+      const approve=document.createElement("button");approve.textContent="Approva";
+      approve.onclick=()=>changeStatus(d.id,"approved");
+      const reject=document.createElement("button");reject.textContent="Rifiuta";reject.className="secondary";
+      reject.onclick=()=>changeStatus(d.id,"rejected");
+      actions.append(approve,reject);row.append(info,actions);list.append(row);
+    });
+  }catch(e){list.textContent="Non riesco a leggere le richieste. Verifica le regole Firestore e riprova.";console.error(e);}
+}
+async function changeStatus(uid,status){
+  try{await updateDoc(doc(db,"professionals",uid),{status,reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.email});await loadAdmin();}
+  catch(e){message("adminMessage","Operazione non riuscita: "+e.message,true);}
+}
+$("submitEmail").onclick=async()=>{
+  if(busy)return;busy=true;$("submitEmail").disabled=true;
+  try{
+    const email=$("email").value.trim(),password=$("password").value;
+    if(!email||!password)throw new Error("Inserisci email e password.");
+    if(mode==="register"){
+      const first=$("firstName").value.trim(),last=$("lastName").value.trim();
+      if(!first||!last)throw new Error("Inserisci nome e cognome.");
+      const cred=await createUserWithEmailAndPassword(auth,email,password);
+      await createPendingProfile(cred.user,first,last);
+      try{await sendEmailVerification(cred.user);}catch(e){console.warn("Invio verifica email:",e);}
+      show("pendingView");$("pendingEmail").textContent=email;
+      authMessage("Account creato. Se hai ricevuto l'email di verifica, conferma il tuo indirizzo.");
+    }else{
+      await signInWithEmailAndPassword(auth,email,password);
+    }
+  }catch(e){authMessage(friendly(e),true);}
+  finally{busy=false;$("submitEmail").disabled=false;}
+};
+$("googleBtn").onclick=async()=>{
+  try{await signInWithPopup(auth,google);}catch(e){authMessage(friendly(e),true);}
+};
+function friendly(e){
+  const map={"auth/email-already-in-use":"Questa email è già registrata. Prova ad accedere.",
+  "auth/invalid-email":"L'indirizzo email non è valido.","auth/weak-password":"La password deve contenere almeno 6 caratteri.",
+  "auth/invalid-credential":"Email o password non corrette.","auth/popup-closed-by-user":"Accesso Google annullato.",
+  "auth/unauthorized-domain":"Dominio non autorizzato in Firebase Authentication."};
+  return map[e.code]||e.message||"Si è verificato un errore.";
+}
+async function logout(){await signOut(auth);}
+["pendingSignOut","rejectedSignOut","adminSignOut","approvedSignOut"].forEach(id=>$(id).onclick=logout);
+onAuthStateChanged(auth,async user=>{
+  try{await routeUser(user);}catch(e){console.error(e);if(user){show("authView");authMessage("Accesso effettuato, ma non riesco a caricare il profilo. Controlla le regole Firestore.",true);}}
+});
+</script>
+</body>
+</html>
