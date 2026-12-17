@@ -245,11 +245,18 @@ function hasRealData(d){
   return JSON.stringify(current)!==JSON.stringify(defaults);
 }
 function cloudDocRef(){return doc(cloudDb,'users',cloudUser.uid,'private','studioData')}
+async function publishPublicAvailability(){
+  if(!cloudUser||!cloudReady||cloudApplying)return;
+  const agreements=db.rentals.filter(r=>r.active&&r.weekdays&&r.startTime&&r.endTime&&r.start).map(r=>({id:r.id,room:r.room,weekdays:r.weekdays,startTime:r.startTime,endTime:r.endTime,start:r.start,end:r.end||''}));
+  // Pubblica solo stanza/data/orari: mai nomi, email, importi o note del gestionale.
+  const legacyBookings=(db.bookings||[]).filter(b=>b&&[1,2,3,4].includes(Number(b.room))&&b.date&&b.startTime&&b.endTime&&b.endTime>b.startTime).map(b=>({id:String(b.id||''),room:Number(b.room),date:String(b.date),startTime:String(b.startTime),endTime:String(b.endTime)}));
+  await setDoc(doc(cloudDb,'publicStudio','availability'),{agreements,legacyBookings,updatedAt:serverTimestamp()},{merge:true});
+}
 function scheduleCloudSave(){
   if(!cloudUser||!cloudReady||cloudApplying)return;
   clearTimeout(cloudWriteTimer);
   cloudWriteTimer=setTimeout(async()=>{
-    try{await setDoc(cloudDocRef(),{data:db,updatedAt:serverTimestamp(),updatedBy:cloudUser.email},{merge:true});await setDoc(doc(cloudDb,'publicStudio','availability'),{agreements:db.rentals.filter(r=>r.active&&r.weekdays&&r.startTime&&r.endTime&&r.start).map(r=>({id:r.id,room:r.room,weekdays:r.weekdays,startTime:r.startTime,endTime:r.endTime,start:r.start,end:r.end||''})),updatedAt:serverTimestamp()});driveStatus('Salvato su Firebase · '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}),'ok')}
+    try{await setDoc(cloudDocRef(),{data:db,updatedAt:serverTimestamp(),updatedBy:cloudUser.email},{merge:true});await publishPublicAvailability();driveStatus('Salvato su Firebase · '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}),'ok')}
     catch(e){driveStatus('Errore salvataggio cloud · dati conservati su questo dispositivo','bad');console.error('Firebase save:',e);}
   },700);
 }
@@ -297,12 +304,14 @@ async function connectFirebaseUser(user){
       await setDoc(ref,{data:db,updatedAt:serverTimestamp(),updatedBy:user.email},{merge:true});
     }
     cloudReady=true;
+    await publishPublicAvailability();
     driveStatus('Firebase collegato · sincronizzazione automatica attiva','ok');
     cloudUnsubscribe=onSnapshot(ref,s=>{
       if(!s.exists()||!s.data().data)return;
       const remote=s.data().data;
       if(JSON.stringify(remote)!==JSON.stringify(db)){
         cloudApplying=true;db=remote;localStorage.setItem('sp_finance_db',JSON.stringify(db));renderAll();cloudApplying=false;
+        publishPublicAvailability().catch(e=>{console.error('Pubblicazione disponibilità:',e);driveStatus('Errore aggiornamento disponibilità portale','bad')});
         driveStatus('Dati aggiornati da un altro dispositivo','ok');
       }
     },e=>{driveStatus('Errore aggiornamento cloud · dati locali conservati','bad');console.error('Firebase listener:',e)});
